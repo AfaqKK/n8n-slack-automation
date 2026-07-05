@@ -35,8 +35,6 @@ Send Slack Notification
 - Operations management
 
 
-"C:\Users\Geo Computers\Downloads\n8n-slack-automation.json.json"
-
 ## Author
 
 **Afaq Khan**
