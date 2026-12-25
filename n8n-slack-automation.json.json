@@ -1,14 +1,14 @@
 {
-  "name": "n8n-slack-automation.json",
+  "name": "Installation Request - Slack Alerts",
   "nodes": [
     {
       "parameters": {
-        "formTitle": "Request  an Installation ",
+        "formTitle": "Request an Installation",
         "formDescription": "Complete the form below to request an installation. We will review your information and get back to you within 24 hours.",
         "formFields": {
           "values": [
             {
-              "fieldLabel": "Full Name ",
+              "fieldLabel": "Full Name",
               "placeholder": "Enter your full name",
               "requiredField": true
             },
@@ -44,7 +44,7 @@
       ],
       "id": "13e3c6cf-f29d-40fe-8739-672842bbfc41",
       "name": "On form submission",
-      "webhookId": "18d9051d-fc90-4d31-b4d6-5b8964c1fbf7"
+      "webhookId": "1206d084-1e18-4489-a9c6-9f86f328e4e8"
     },
     {
       "parameters": {
@@ -59,7 +59,7 @@
             {
               "id": "d04e91c7-c7eb-49c9-b52b-3678b9c2a6a7",
               "leftValue": "={{ DateTime.fromISO($json[\"Preferred Install Date\"]) }}",
-              "rightValue": "={{ $now.plus({ days: 7 }) }}",
+              "rightValue": "={{ $today.plus({ days: 7 }) }}",
               "operator": {
                 "type": "dateTime",
                 "operation": "beforeOrEquals"
@@ -80,27 +80,15 @@
       "name": "Is within 7 days"
     },
     {
-      "parameters": {},
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
-      "position": [
-        416,
-        96
-      ],
-      "id": "2e452860-8c63-4018-b84d-ee7008bfe370",
-      "name": "todo"
-    },
-    {
       "parameters": {
-        "authentication": "oAuth2",
+        "authentication": "accessToken",
         "select": "channel",
         "channelId": {
           "__rl": true,
-          "value": "C0BEQK18A07",
           "mode": "list",
-          "cachedResultName": "new-channel"
+          "value": ""
         },
-        "text": "Hello from n8n!  \n\nThis is my first automated Slack message.",
+        "text": "=:rotating_light: *URGENT installation request (within 7 days)*\n\n*Name:* {{ $json[\"Full Name\"] }}\n*Email:* {{ $json[\"Email Address\"] }}\n*Phone:* {{ $json[\"Phone Number\"] }}\n*Preferred date:* {{ $json[\"Preferred Install Date\"] }}{{ DateTime.fromISO($json[\"Preferred Install Date\"]) < $today ? \" (past date - confirm with customer)\" : \"\" }}\n*Message:* {{ $json[\"Message\"] || \"None\" }}",
         "otherOptions": {}
       },
       "type": "n8n-nodes-base.slack",
@@ -109,15 +97,37 @@
         416,
         -96
       ],
-      "id": "059e54fe-1ee3-47e0-bbe3-fc410b0ad44a",
-      "name": "Send a message",
-      "webhookId": "0492cbd8-2525-4556-aceb-1426e829f226",
-      "credentials": {
-        "slackOAuth2Api": {
-          "id": "vOJihGhTkGYdypHh",
-          "name": "Slack account 2"
-        }
-      }
+      "id": "1783fc23-3926-401b-bf44-114b485b105a",
+      "name": "Slack - Urgent Request",
+      "webhookId": "236066f0-3e43-43a4-af5e-207e0ead7a70",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "authentication": "accessToken",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "text": "=:calendar: *New installation request*\n\n*Name:* {{ $json[\"Full Name\"] }}\n*Email:* {{ $json[\"Email Address\"] }}\n*Phone:* {{ $json[\"Phone Number\"] }}\n*Preferred date:* {{ $json[\"Preferred Install Date\"] }}{{ DateTime.fromISO($json[\"Preferred Install Date\"]) < $today ? \" (past date - confirm with customer)\" : \"\" }}\n*Message:* {{ $json[\"Message\"] || \"None\" }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        416,
+        96
+      ],
+      "id": "bdad2550-f779-4cb0-890a-4855abec1e2c",
+      "name": "Slack - Normal Request",
+      "webhookId": "27d75de0-c29a-4dac-917f-01cdd17f15c2",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     }
   ],
   "pinData": {},
@@ -137,14 +147,14 @@
       "main": [
         [
           {
-            "node": "Send a message",
+            "node": "Slack - Urgent Request",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "todo",
+            "node": "Slack - Normal Request",
             "type": "main",
             "index": 0
           }
@@ -152,18 +162,13 @@
       ]
     }
   },
-  "active": true,
+  "active": false,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
-    "availableInMCP": false
-  },
-  "versionId": "3df81be1-5c29-4efc-97dd-034240596ad8",
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "6fd7ce1e08e4cb54dbd88e63b0006804cd9bf63e9002a0ee6d78c9df9d547841"
+    "availableInMCP": false,
+    "timezone": "Asia/Karachi"
   },
   "nodeGroups": [],
-  "id": "zIB2W4YLtv1Wed2Z",
   "tags": []
 }
